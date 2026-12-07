@@ -41,15 +41,24 @@ function showAnimation(src, fps, frameWidth, frameHeight, displayWidth, displayH
     // Enlarged frames keep hard pixel edges; reduced frames are resampled.
     ctx.imageSmoothingEnabled = pixelHeight < frameHeight;
     ctx.imageSmoothingQuality = 'high';
+    // A frame is copied out of the sheet at its own size first and scaled
+    // from that copy: scaled straight from the sheet, WebKit also samples
+    // the neighboring frames, whose edges then show as a faint line.
+    var cell = document.createElement('canvas');
+    cell.width = frameWidth;
+    cell.height = frameHeight;
+    var cellCtx = cell.getContext('2d');
     var frame = 0;
     if (animTimer) clearInterval(animTimer);
     animTimer = setInterval(function() {
       var col = frame % cols;
       var row = Math.floor(frame / cols);
+      cellCtx.clearRect(0, 0, frameWidth, frameHeight);
+      cellCtx.drawImage(img, col * frameWidth, row * frameHeight,
+                        frameWidth, frameHeight,
+                        0, 0, frameWidth, frameHeight);
       ctx.clearRect(0, 0, pixelWidth, pixelHeight);
-      ctx.drawImage(img, col * frameWidth, row * frameHeight,
-                    frameWidth, frameHeight,
-                    0, 0, pixelWidth, pixelHeight);
+      ctx.drawImage(cell, 0, 0, pixelWidth, pixelHeight);
       frame = (frame + 1) % frameCount;
     }, 1000 / fps);
   };
