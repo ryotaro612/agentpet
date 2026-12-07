@@ -8,7 +8,7 @@ ICONSET    := dist/AppIcon.iconset
 ASSETS     := $(ICON_SRC) $(PLIST_SRC)
 BINDIR     ?= $(HOME)/.local/bin
 
-GO_SRCS  := main.go $(shell find internal -name '*.go')
+GO_SRCS  := main.go $(shell find internal -name '*.go' -o -name '*.html')
 CMD_SRCS := $(wildcard cmd/*.go)
 
 ##@ Build
