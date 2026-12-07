@@ -12,7 +12,6 @@ html, body {
 }
 canvas {
   display: block;
-  image-rendering: pixelated;
 }
 </style>
 </head>
@@ -29,17 +28,28 @@ function showAnimation(src, fps, frameWidth, frameHeight, displayWidth, displayH
     var cols = Math.floor(img.width / frameWidth);
     var rows = Math.floor(img.height / frameHeight);
     var frameCount = count;
-    canvas.width = displayWidth;
-    canvas.height = displayHeight;
+    // Back the canvas with device pixels so that a Retina display does not
+    // stretch a half-resolution bitmap.
+    var dpr = window.devicePixelRatio || 1;
+    var pixelWidth = Math.round(displayWidth * dpr);
+    var pixelHeight = Math.round(displayHeight * dpr);
+    canvas.width = pixelWidth;
+    canvas.height = pixelHeight;
+    canvas.style.width = displayWidth + 'px';
+    canvas.style.height = displayHeight + 'px';
+    // Resizing the canvas resets the context state, so set it afterwards.
+    // Enlarged frames keep hard pixel edges; reduced frames are resampled.
+    ctx.imageSmoothingEnabled = pixelHeight < frameHeight;
+    ctx.imageSmoothingQuality = 'high';
     var frame = 0;
     if (animTimer) clearInterval(animTimer);
     animTimer = setInterval(function() {
       var col = frame % cols;
       var row = Math.floor(frame / cols);
-      ctx.clearRect(0, 0, displayWidth, displayHeight);
+      ctx.clearRect(0, 0, pixelWidth, pixelHeight);
       ctx.drawImage(img, col * frameWidth, row * frameHeight,
                     frameWidth, frameHeight,
-                    0, 0, displayWidth, displayHeight);
+                    0, 0, pixelWidth, pixelHeight);
       frame = (frame + 1) % frameCount;
     }, 1000 / fps);
   };
