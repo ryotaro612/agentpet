@@ -85,15 +85,12 @@ func (a Animation) FrameSize() Dimension {
 }
 
 // Count returns the number of frames to cycle through. When an explicit count
-// is configured it is returned as-is. When both window and frame dimensions are
-// set, the count is derived from their area ratio. Otherwise the spritesheet
-// image is read and the count is inferred from its dimensions.
+// is configured it is returned as-is. Otherwise the spritesheet image is read
+// and the count is the number of frames that fit in it. The window is the size
+// the frame is displayed at, so it says nothing about the count.
 func (a Animation) Count() (int, error) {
 	if a.count > 0 {
 		return a.count, nil
-	}
-	if a.frame.Complete() && a.window.Complete() {
-		return a.window.Tiles(a.frame), nil
 	}
 	if !a.frame.Complete() {
 		return 0, fmt.Errorf("frame dimensions not set")

@@ -198,7 +198,7 @@ func animForTest(fps int, frame pet.Dimension) pet.Animation {
 			FPS:        fps,
 			Frame:      config.DimensionConfig{Width: frame.Width, Height: frame.Height},
 			Window:     config.DimensionConfig{Width: frame.Width, Height: frame.Height},
-			Animations: []config.AnimationConfig{{Name: "idle", File: "idle.png"}},
+			Animations: []config.AnimationConfig{{Name: "idle", File: "idle.png", Count: 1}},
 		}},
 	}).Animations("test")
 	return anims[0]

@@ -62,16 +62,17 @@ func TestAnimationCount(t *testing.T) {
 		}
 	})
 
-	t.Run("computes count from window and frame area when count is not set", func(t *testing.T) {
+	t.Run("infers count from spritesheet when the window is smaller than the frame", func(t *testing.T) {
 		t.Parallel()
-		// window 128×64, frame 32×32 → (128*64)/(32*32) = 8 frames
-		anim := Animation{frame: Dimension{Width: 32, Height: 32}, window: Dimension{Width: 128, Height: 64}}
+		// 64×32 image with 32×32 frames → 2 frames, whatever size they are displayed at
+		path := writePNG(t, 64, 32)
+		anim := Animation{filePath: path, frame: Dimension{Width: 32, Height: 32}, window: Dimension{Width: 16, Height: 16}}
 		got, err := anim.Count()
 		if err != nil {
 			t.Fatalf("Count() error = %v", err)
 		}
-		if got != 8 {
-			t.Errorf("Count() = %d, want 8", got)
+		if got != 2 {
+			t.Errorf("Count() = %d, want 2", got)
 		}
 	})
 
