@@ -19,12 +19,18 @@ canvas {
 <canvas id="sprite"></canvas>
 <script>
 var animTimer = null;
+// The number of the latest showAnimation call. A sheet can finish loading
+// after one requested later has; drawing it then would put it in a window
+// sized for the later one.
+var latestRequest = 0;
 
 function showAnimation(src, fps, frameWidth, frameHeight, displayWidth, displayHeight, count) {
   var canvas = document.getElementById('sprite');
   var ctx = canvas.getContext('2d');
+  var request = ++latestRequest;
   var img = new Image();
   img.onload = function() {
+    if (request !== latestRequest) return;
     var cols = Math.floor(img.width / frameWidth);
     var rows = Math.floor(img.height / frameHeight);
     var frameCount = count;
